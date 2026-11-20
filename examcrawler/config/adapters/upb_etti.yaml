@@ -1,0 +1,33 @@
+slug: upb_etti
+university: "Politehnica Bucharest"
+university_slug: upb
+faculty: "Electronics, Telecommunications and Information Technology"
+faculty_slug: etti
+base_urls:
+  - "https://etti.pub.ro/"
+  - "https://admitere.pub.ro/"
+landing_pages:
+  subjects:
+    - "https://etti.pub.ro/admitere/"
+    - "https://admitere.pub.ro/Admitere/site/subiecte"
+  results:
+    - "https://etti.pub.ro/admitere/"
+selectors:
+  year_regex: '\b(20[0-2][0-9])\b'
+  year_links: "a[href*='20']"
+  subject_links: "a[href*='subiect'], a[href*='model'], a[href*='test']"
+  pdf_links: "a[href$='.pdf'], a[href$='.PDF']"
+  results_links: "a[href*='rezultat'], a[href*='lista']"
+results_keywords: ["rezultat", "admisi", "respinsi", "lista", "liste", "clasament"]
+exclude_patterns:
+  - '\.docx?$'
+  - 'regulament'
+  - 'metodologie'
+  - 'barem'
+  - 'contract'
+  - 'cazare'
+requires_js: false
+known_unknowns:
+  - "Not verified live at implementation time: etti.pub.ro admission page path."
+  - "ETTI admission historically covers math + physics; whether programming subjects exist for every year is unknown."
+  - "Subject PDFs may be shared with upb_acs via admitere.pub.ro."

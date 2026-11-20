@@ -1,0 +1,33 @@
+slug: ase
+university: "Bucharest University of Economic Studies"
+university_slug: ase
+faculty: "Faculty of Cybernetics, Statistics and Economic Informatics"
+faculty_slug: csie
+base_urls:
+  - "https://ase.ro/"
+landing_pages:
+  subjects:
+    - "https://ase.ro/simulare-admitere/"
+selectors:
+  year_regex: '\b(20[0-2][0-9])\b'
+  pdf_links: "a[href$='.pdf'], a[href$='.PDF']"
+subject_rules:
+  - pattern: 'CSIE'
+    subject: math
+results_keywords: ["rezultat", "admisi", "respinsi", "clasament"]
+exclude_patterns:
+  - '\.docx?$'
+  - 'regulament'
+  - 'metodologie'
+  - 'contract'
+  - 'taxa'
+  - 'drept'
+  - 'economie'
+  - 'limba romana|limba română'
+  - '(^|[-_\s])EN([-_.\s]|$)|engleză|engleza'
+  - 'organigrama|ghidul|securitate|prim.ajutor|senat'
+requires_js: false
+known_unknowns:
+  - "Files on ase.ro/simulare-admitere contain the subject and the answer key (barem) in one PDF, so 'barem' is not excluded here."
+  - "CSIE simulation PDFs are classified as math (the CSIE test is mathematics); English variants and the Law faculty tests are excluded."
+  - "Years come from the URL (licenta-2025, licenta-2026, uploads/2024)."
