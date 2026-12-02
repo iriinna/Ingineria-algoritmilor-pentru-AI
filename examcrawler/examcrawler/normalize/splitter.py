@@ -46,6 +46,7 @@ _CHAPTER_NUM_RE = re.compile(r"^\s*(?P<n>\d{1,2})\.\s*$")
 _ANSWERS_RE = re.compile(r"(?i:r[ăa]spunsuri|solu[țţt]ii|rezolv[ăa]ri|indica[țţt]ii)")
 BARE_MODE_MAX_GAP = 12
 _OPTION_LINE_RE = re.compile(r"^\s*[A-E](?:\s|$)")
+_OPTION_START_RE = re.compile(r"^\s*([A-E])[.)](?=\s|$)")
 _TOC_RE = re.compile(r"^\s*(?i:cuprins|contents|tabla de materii)\b")
 _ROMAN_RE = re.compile(r"^\s*(?P<tok>[IVX]{1,5})[.)](?=\s|$)\s*(?P<rest>.*)$")
 _SUBPART_RE = re.compile(
@@ -110,6 +111,7 @@ class _Item:
     subparts: list[list[str]] = field(default_factory=list)
     children: int = 0
     dropped: bool = False
+    last_option: str | None = None
 
     def add_text(self, line: str) -> None:
         if self.subparts:
@@ -240,6 +242,8 @@ class ExerciseSplitter:
         last_arabic = 0
         last_roman = 0
         any_arabic_in_group = False
+        flat = [raw.rstrip() for page in pages for raw in page.split("\n")]
+        pos = -1
 
         def start(item: _Item) -> _Item:
             items.append(item)
@@ -247,6 +251,7 @@ class ExerciseSplitter:
 
         for page_no, page in enumerate(pages, start=1):
             for raw in page.split("\n"):
+                pos += 1
                 line = raw.rstrip()
                 if self._is_code(line):
                     if current is None:
@@ -272,6 +277,17 @@ class ExerciseSplitter:
                         current.stem.append(m.group("rest").strip())
                     continue
                 m = _LETTER_GROUP_RE.match(line)
+                if (
+                    m
+                    and current is not None
+                    and not current.container
+                    and self._is_option(current, m.group("tok"))
+                    and not _uppercase_heading(m.group("rest") or "")
+                    and not self._next_restarts_numbering(flat, pos)
+                ):
+                    current.last_option = m.group("tok")
+                    current.add_text(stripped)
+                    continue
                 if m and (not m.group("rest") or _uppercase_heading(m.group("rest"))):
                     label = m.group("tok")
                     group = label
@@ -333,14 +349,39 @@ class ExerciseSplitter:
                 m = _SUBPART_RE.match(line)
                 if m and current is not None:
                     current.subparts.append([stripped])
+                    current.last_option = None
                     continue
 
                 if current is None:
                     preamble.append((page_no, stripped))
                 else:
+                    m = _OPTION_START_RE.match(line)
+                    if m:
+                        current.last_option = m.group(1)
                     current.add_text(stripped)
 
         return self._finalize(items, preamble)
+
+    @staticmethod
+    def _is_option(item: _Item, letter: str) -> bool:
+        """A lone "A)"/"B." inside a numbered exercise is its next answer option, not a group."""
+        if item.last_option is None:
+            return letter == "A"
+        return ord(letter) == ord(item.last_option) + 1
+
+    @staticmethod
+    def _next_restarts_numbering(lines: list[str], pos: int) -> bool:
+        """True when the next non-empty line is exercise 1: a letter just before it heads a new
+        group ("B." + "1. ...") rather than being the previous exercise's next option."""
+        for nxt in lines[pos + 1 :]:
+            if not nxt.strip():
+                continue
+            m = _NAMED_RE.match(nxt) or _ARABIC_RE.match(nxt)
+            if not m:
+                return False
+            number = m.groupdict().get("num") or m.groupdict().get("p") or m.groupdict().get("n")
+            return number is not None and int(number) == 1
+        return False
 
     def _finalize(self, items: list[_Item], preamble: list[tuple[int, str]]) -> list[ExerciseDraft]:
         drafts: list[ExerciseDraft] = []
