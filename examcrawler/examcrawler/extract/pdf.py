@@ -31,14 +31,32 @@ class ExtractStats:
     per_group: dict[str, int] = field(default_factory=dict)
 
 
+# Romanian letters, math symbols, and the Hungarian/German letters of UBB's Hungarian- and
+# German-language tracks: none of these is evidence of a broken font encoding.
+_LEGIT_LATIN = set("ăâîșțşţĂÂÎȘȚŞŢ°±×÷·²³¹½¼¾µ«»¬¯´¸¨\u00a0") | set("áéíóöőúüűÁÉÍÓÖŐÚÜŰäÄß")
+# OCR replacing a garbled text layer must recover at least this share of its length.
+_OCR_MIN_LENGTH_RATIO = 0.5
+
+
+def mojibake_ratio(text: str) -> float:
+    """Share of non-space chars that are Latin-1/Latin-Extended letters and symbols a Romanian
+    exam never uses (ê, è, £, §, ¶, •...): what a PDF with a broken font encoding yields."""
+    chars = [ch for ch in text if not ch.isspace()]
+    if len(chars) < 80:
+        return 0.0
+    bad = sum(1 for ch in chars if (0xA0 <= ord(ch) <= 0x24F or ch == "•") and ch not in _LEGIT_LATIN)
+    return bad / len(chars)
+
+
 def looks_garbled(text: str) -> bool:
-    """Heuristic: (cid:N) glyph refs, replacement chars or control chars dominate."""
+    """Heuristic: (cid:N) glyph refs, replacement chars or control chars dominate, or the text
+    is mojibake from a broken font encoding."""
     stripped = text.strip()
     if not stripped:
         return False
     bad = len(_CID_RE.findall(stripped)) * 6
     bad += sum(1 for ch in stripped if ch == "�" or (ord(ch) < 32 and ch not in "\n\t"))
-    return bad / max(len(stripped), 1) > 0.3
+    return bad / max(len(stripped), 1) > 0.3 or mojibake_ratio(stripped) > 0.2
 
 
 def annotate_math(text: str) -> str:
@@ -54,6 +72,18 @@ def annotate_math(text: str) -> str:
         else:
             out.append(line)
     return "\n".join(out)
+
+
+def _ocr_is_better(text: str, ocr_text: str) -> bool:
+    """Take OCR when it finds more text, or, for a garbled text layer, when it is itself clean
+    and long enough to be a real reading of the page rather than a few stray characters."""
+    ocr_chars = len(ocr_text.strip())
+    chars = len(text.strip())
+    if looks_garbled(ocr_text):
+        return False
+    if ocr_chars > chars:
+        return True
+    return looks_garbled(text) and ocr_chars > 0 and ocr_chars >= _OCR_MIN_LENGTH_RATIO * chars
 
 
 def _pdfplumber_page_text(path: Path, page_index: int) -> str:
@@ -105,13 +135,15 @@ def extract_pdf(path: Path, settings: ExtractionSettings, source_path: str, sha2
             area = max(float(page.rect.width * page.rect.height), 1.0)
             density = chars / area
             has_images = bool(page.get_images(full=False))
-            needs_ocr = (chars < settings.ocr_min_chars_per_page and (has_images or chars == 0)) or (
-                density < settings.ocr_min_text_density and has_images
+            needs_ocr = (
+                (chars < settings.ocr_min_chars_per_page and (has_images or chars == 0))
+                or (density < settings.ocr_min_text_density and has_images)
+                or looks_garbled(text)
             )
             is_ocr = False
             if settings.ocr_enabled and needs_ocr:
                 ocr_text = ocr.ocr_page(path, page_no, settings.ocr_dpi, settings.ocr_languages)
-                if ocr_text is not None and len(ocr_text.strip()) > chars:
+                if ocr_text is not None and _ocr_is_better(text, ocr_text):
                     text, extractor, is_ocr = ocr_text, "ocr", True
             if settings.annotate_math:
                 text = annotate_math(text)
@@ -144,6 +176,8 @@ def extract_all(
     """Process every PDF under ``raw_dir`` (default data/raw). Resumable: unchanged PDFs are skipped."""
     stats = ExtractStats()
     root = raw_dir or paths.raw
+    if not root.resolve().is_relative_to(paths.raw.resolve()):
+        raise ValueError(f"{root} is not inside the raw PDF directory {paths.raw}")
     if not root.exists():
         log.warning("raw_dir_missing", path=str(root))
         return stats
@@ -170,4 +204,17 @@ def extract_all(
         stats.ocr_pages += sum(1 for p in document.pages if p.is_ocr)
         stats.per_group[group] = stats.per_group.get(group, 0) + 1
         log.info("extracted", path=paths.rel(pdf_path), pages=len(document.pages), extractor=document.extractor)
+    _remove_orphaned(paths, root)
     return stats
+
+
+def _remove_orphaned(paths: ProjectPaths, root: Path) -> None:
+    """Delete extracted JSON under ``root``'s mirror whose source PDF no longer exists in raw/."""
+    mirror = paths.extracted / root.resolve().relative_to(paths.raw.resolve())
+    if not mirror.is_dir():
+        return
+    for json_path in sorted(mirror.rglob("*.pdf.json")):
+        rel = json_path.relative_to(paths.extracted)
+        if not (paths.raw / rel.parent / rel.name[: -len(".json")]).is_file():
+            json_path.unlink()
+            log.info("removed_orphaned_extracted", path=paths.rel(json_path))
