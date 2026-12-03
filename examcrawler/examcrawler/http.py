@@ -145,7 +145,15 @@ class HttpClient:
         parser: RobotFileParser | None = RobotFileParser(robots_url)
         try:
             response = self._send("GET", robots_url)
-        except (httpx.HTTPError, RetryableStatus) as exc:
+        except RetryableStatus as exc:
+            # 429/5xx even after retries: the server is erroring, so treat the host as fully
+            # disallowed (RFC 9309 §2.3.1.4), not as having no robots.txt.
+            log.warning("robots_server_error", url=robots_url, error=str(exc))
+            assert parser is not None
+            parser.disallow_all = True  # type: ignore[attr-defined]
+            self._robots[key] = parser
+            return parser
+        except httpx.HTTPError as exc:
             log.warning("robots_unreachable", url=robots_url, error=str(exc))
             self._robots[key] = None
             return None
