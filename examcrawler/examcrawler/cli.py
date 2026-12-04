@@ -44,6 +44,18 @@ class SubjectChoice(str, Enum):
     programming = "programming"
 
 
+class ImportSubject(str, Enum):
+    math = "math"
+    physics = "physics"
+    programming = "programming"
+    general = "_general"
+
+
+class ImportKind(str, Enum):
+    subject = "subject"
+    solution = "solution"
+
+
 @dataclass
 class Runtime:
     root: Path
@@ -326,9 +338,14 @@ def import_files_cmd(
     files: list[Path] = typer.Argument(..., exists=True, dir_okay=False, help="PDF or .zip files downloaded by hand."),
     university: str = typer.Option(..., "--university", "-u", help="Adapter slug the files belong to."),
     year: Optional[int] = typer.Option(None, "--year", help="Override the year guessed from the file name."),
-    subject: Optional[SubjectChoice] = typer.Option(None, "--subject", help="Override the guessed subject."),
+    subject: Optional[ImportSubject] = typer.Option(
+        None, "--subject", help="Override the guessed subject (_general: an answer sheet covering several subjects)."
+    ),
+    kind: ImportKind = typer.Option(ImportKind.subject, "--kind", help="'solution' for answer sheets (barem) and solutions."),
 ) -> None:
     """Add hand-downloaded PDFs/zips to data/raw/ (then run extract + build-dataset)."""
+    if subject is ImportSubject.general and kind is not ImportKind.solution:
+        raise typer.BadParameter("_general is only valid with --kind solution", param_hint="--subject")
     from examcrawler.crawler.base import AdapterContext, ConfigDrivenAdapter
     from examcrawler.crawler.importer import import_files
     from examcrawler.crawler.manifest import DownloadManifest
@@ -353,7 +370,7 @@ def import_files_cmd(
         if not isinstance(adapter, ConfigDrivenAdapter):
             typer.echo(f"{university} does not support imports", err=True)
             raise typer.Exit(code=2)
-        outcome = import_files(adapter, list(files), year, subject.value if subject else None)
+        outcome = import_files(adapter, list(files), year, subject.value if subject else None, kind.value)
     for path in outcome.imported:
         typer.echo(f"imported  {path}")
     for path in outcome.unchanged:

@@ -9,8 +9,9 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validat
 
 Subject = Literal["math", "physics", "programming"]
 SUBJECTS: tuple[str, ...] = ("math", "physics", "programming")
-Kind = Literal["subject", "results"]
+Kind = Literal["subject", "results", "solution"]
 ExtractorName = Literal["pymupdf", "pdfplumber", "ocr"]
+ExamType = Literal["admission", "contest", "simulation", "practice"]
 
 GENERAL_SUBJECT = "_general"
 
@@ -122,16 +123,70 @@ class Results(_Strict):
         return self
 
 
+class Solution(_Strict):
+    """Official solution or marking scheme of one exercise."""
+
+    kind: Literal["worked", "rubric"]
+    text: str = Field(min_length=1)
+    source_file: str
+    source_pages: list[int]
+    # Set when the solution is written for the same question of another variant, whose options
+    # are in a different order: e.g. "varianta 1, problema 7".
+    reference: str | None = None
+
+
 class Exercise(_Strict):
     id: str
     index: int = Field(ge=0)
     text: str = Field(min_length=1)
     subparts: list[str]
     source_file: str
-    source_page: int = Field(ge=1)
+    page: int = Field(ge=1)  # page of source_file where the exercise starts
     subject: Subject
+    faculty: str | None
+    year: int = Field(ge=1990, le=2100)
+    exam_type: ExamType
+    extraction: ExtractorName  # how the text of that page was obtained
     content_hash: Sha256
     near_dup_group: str | None
+    # Copies in near_dup_group, this one included: also the dropped ones and other years/faculties.
+    group_size: int = Field(ge=1)
+    number: str | None = None
+    group: str | None = None
+    answer: str | None = None
+    answer_source: str | None = None
+    solution: Solution | None = None
+
+
+class GroupMember(_Strict):
+    """One line of data/dataset/members.jsonl: an extracted exercise, kept or dropped."""
+
+    uid: str
+    near_dup_group: str
+    group_size: int = Field(ge=1)
+    # The exercise kept in the dataset for this one (itself when is_representative).
+    representative_id: str
+    is_representative: bool
+    match_type: Literal["exact", "near"] | None
+    similarity: float | None
+    university: str
+    faculty: str | None
+    subject: Subject
+    year: int
+    exam_type: ExamType
+    source_file: str
+    page: int = Field(ge=1)
+    index: int = Field(ge=0)
+    extraction: ExtractorName
+    text: str = Field(min_length=1)
+    subparts: list[str]
+    answer: str | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "GroupMember":
+        if self.is_representative != (self.match_type is None) or self.is_representative != (self.similarity is None):
+            raise ValueError("match_type and similarity are set exactly for dropped copies")
+        return self
 
 
 class DatasetMetadata(_Strict):
@@ -163,6 +218,8 @@ class DatasetDocument(_Strict):
         for ex in self.exercises:
             if ex.subject != self.subject:
                 raise ValueError(f"exercise {ex.id} subject {ex.subject!r} != document subject {self.subject!r}")
+            if (ex.year, ex.faculty) != (self.year, self.faculty):
+                raise ValueError(f"exercise {ex.id} year/faculty differ from the document's")
         return self
 
 

@@ -1,5 +1,6 @@
 """Dataset builder: extracted JSON -> normalized exercises -> dedupe -> one JSON per
-(university, faculty, subject, year), plus data/dataset/index.json and the dedup report."""
+(university, faculty, subject, year), plus data/dataset/index.json, data/dataset/members.jsonl
+(every extracted exercise with its duplicate group) and the dedup report."""
 
 from __future__ import annotations
 
@@ -12,6 +13,8 @@ from pydantic import ValidationError
 from examcrawler import PARSER_VERSION
 from examcrawler.config import AdapterConfig, ProjectPaths, Settings, load_all_adapter_configs
 from examcrawler.crawler.manifest import DownloadManifest
+from examcrawler.dataset.exam_type import guess_exam_type
+from examcrawler.dataset.solutions import ANSWER_CHECK_FILE, Link, SolutionLinker
 from examcrawler.dedupe.deduper import DedupItem, Deduper, DedupResult
 from examcrawler.logging_setup import get_logger
 from examcrawler.models import (
@@ -21,18 +24,22 @@ from examcrawler.models import (
     DatasetMetadata,
     DedupReport,
     DedupTotals,
+    ExamType,
     Exercise,
     ExtractedDocument,
     ExtractorName,
+    GroupMember,
     ResultSourceFile,
     Results,
     SourceFile,
 )
 from examcrawler.normalize.splitter import ExerciseSplitter
 from examcrawler.normalize.text import normalize_pages
-from examcrawler.reports import DEDUP_REPORT_FILE, MANIFEST_FILE, now_iso, read_json, write_json
+from examcrawler.reports import DEDUP_REPORT_FILE, MANIFEST_FILE, now_iso, read_json, write_json, write_jsonl
 
 log = get_logger(__name__)
+
+MEMBERS_FILE = "members.jsonl"
 
 _EXTRACTOR_ORDER: tuple[ExtractorName, ...] = ("pymupdf", "pdfplumber", "ocr")
 
@@ -74,6 +81,9 @@ class DatasetBuilder:
         self.adapters = adapters if adapters is not None else load_all_adapter_configs(paths.root)
         self._by_dirs = {(cfg.university_slug, cfg.faculty_dir): cfg for cfg in self.adapters.values()}
         self.manifest = DownloadManifest(paths.reports / MANIFEST_FILE)
+        self.links: dict[str, Link] = {}
+        self.exam_types: dict[str, ExamType] = {}  # by source file
+        self.extraction: dict[str, ExtractorName] = {}  # by item uid
 
     def _load_extracted(self) -> list[ExtractedFile]:
         files: list[ExtractedFile] = []
@@ -89,7 +99,7 @@ class DatasetBuilder:
             if adapter is None:
                 log.warning("no_adapter_for_path", path=self.paths.rel(json_path))
                 continue
-            if not year_s.isdigit() or kind not in ("subject", "results"):
+            if not year_s.isdigit() or kind not in ("subject", "results", "solution"):
                 log.warning("unexpected_extracted_layout", path=self.paths.rel(json_path))
                 continue
             if kind == "subject" and subject not in SUBJECTS:
@@ -111,6 +121,11 @@ class DatasetBuilder:
         stamps = [s for f in files if (s := self.manifest.fetched_at_for_path(f.document.source_path))]
         return max(stamps) if stamps else now_iso()
 
+    def _exam_type(self, f: ExtractedFile) -> ExamType:
+        path = f.document.source_path
+        names = [PurePosixPath(path).name, *self.manifest.urls_for_path(path)]
+        return guess_exam_type(names, self.manifest.source_pages_for_path(path), f.adapter.exam_type)
+
     @staticmethod
     def _dominant_extractor(files: list[ExtractedFile]) -> ExtractorName:
         counts = Counter(page.extractor for f in files for page in f.document.pages)
@@ -130,12 +145,15 @@ class DatasetBuilder:
             return BuildStats()
         buckets: dict[str, Bucket] = {}
         results_by_year: dict[tuple[str, int], list[ExtractedFile]] = {}
+        solution_files: list[ExtractedFile] = []
         for f in files:
             if f.kind == "subject":
                 bucket = buckets.setdefault(
                     f"{f.adapter.slug}/{f.subject}/{f.year}", Bucket(f.adapter, f.subject, f.year)
                 )
                 bucket.subject_files.append(f)
+            elif f.kind == "solution":
+                solution_files.append(f)
             else:
                 results_by_year.setdefault((f.adapter.slug, f.year), []).append(f)
 
@@ -147,10 +165,13 @@ class DatasetBuilder:
             for f in sorted(bucket.subject_files, key=lambda x: x.document.source_path):
                 pages = normalize_pages([p.text for p in f.document.pages], self.settings.normalization)
                 drafts = splitter.split(pages)
+                self.exam_types[f.document.source_path] = self._exam_type(f)
                 for draft in drafts:
+                    uid = f"{f.document.source_path}#{draft.index}"
+                    self.extraction[uid] = f.document.pages[draft.source_page - 1].extractor
                     items[key].append(
                         DedupItem(
-                            uid=f"{f.document.source_path}#{draft.index}",
+                            uid=uid,
                             bucket=key,
                             source_file=f.document.source_path,
                             source_page=draft.source_page,
@@ -158,9 +179,19 @@ class DatasetBuilder:
                             text=draft.text,
                             subparts=list(draft.subparts),
                             order_key=(bucket.adapter.slug, bucket.year, bucket.subject),
+                            label=draft.label,
+                            group=draft.group,
                         )
                     )
                 log.info("split", file=f.document.source_path, exercises=len(drafts))
+
+        linker = SolutionLinker(self.paths.root, self.settings.normalization)
+        for f in solution_files:
+            linker.add_document(f.adapter.slug, f.year, f.subject, f.document)
+        self.links = linker.link([item for key in sorted(items) for item in items[key]])
+        check_path = self.paths.reports / ANSWER_CHECK_FILE
+        write_json(check_path, linker.report())
+        check_path.with_suffix(".md").write_text(linker.report_markdown(), encoding="utf-8")
 
         result = Deduper(dedupe_settings).run(items)
         return self._write(buckets, results_by_year, result, dedupe_settings.near_dup_threshold)
@@ -196,11 +227,18 @@ class DatasetBuilder:
 
         for key in sorted(buckets):
             bucket = buckets[key]
-            kept = sorted(result.kept.get(key, []), key=lambda it: (it.source_file, it.source_page, it.index))
+            # Numbered together with the removed duplicates: another duplicate threshold must not
+            # move an id to another exercise.
+            found = result.kept.get(key, []) + [dup for dup, *_ in result.removed.get(key, [])]
+            found.sort(key=lambda it: (it.source_file, it.source_page, it.index))
+            kept_uids = {it.uid for it in result.kept.get(key, [])}
             exercises: list[Exercise] = []
-            for n, item in enumerate(kept, start=1):
+            for n, item in enumerate(found, start=1):
+                if item.uid not in kept_uids:
+                    continue
                 ex_id = f"{bucket.adapter.id_prefix}-{bucket.subject}-{bucket.year}-{n:03d}"
                 uid_to_id[item.uid] = ex_id
+                link = self.links.get(item.uid, Link())
                 exercises.append(
                     Exercise(
                         id=ex_id,
@@ -208,10 +246,20 @@ class DatasetBuilder:
                         text=item.text,
                         subparts=item.subparts,
                         source_file=item.source_file,
-                        source_page=item.source_page,
+                        page=item.source_page,
                         subject=bucket.subject,  # type: ignore[arg-type]
+                        faculty=bucket.adapter.faculty,
+                        year=bucket.year,
+                        exam_type=self.exam_types[item.source_file],
+                        extraction=self.extraction[item.uid],
                         content_hash=result.hashes[item.uid],
-                        near_dup_group=result.groups.get(item.uid),
+                        near_dup_group=result.groups[item.uid],
+                        group_size=result.group_size(item.uid),
+                        number=item.label,
+                        group=item.group,
+                        answer=link.answer,
+                        answer_source=link.answer_source,
+                        solution=link.solution,
                     )
                 )
             removed_count = len(result.removed.get(key, []))
@@ -271,14 +319,52 @@ class DatasetBuilder:
                     "year": bucket.year,
                     "exercise_count": len(exercises),
                     "duplicates_removed": removed_count,
+                    "answers": sum(ex.answer is not None for ex in exercises),
+                    "solutions": sum(ex.solution is not None for ex in exercises),
                     "results_available": results.available,
                 }
             )
 
         self._remove_stale(written)
         self._write_index(index_entries, stats)
+        self._write_members(buckets, result, uid_to_id)
         self._write_report(result, uid_to_id, threshold)
         return stats
+
+    def _write_members(self, buckets: dict[str, Bucket], result: DedupResult, uid_to_id: dict[str, str]) -> None:
+        rows: list[dict[str, object]] = []
+        for key in sorted(buckets):
+            bucket = buckets[key]
+            copies: list[tuple[DedupItem, DedupItem, str | None, float | None]] = [
+                *((item, item, None, None) for item in result.kept.get(key, [])),
+                *result.removed.get(key, []),
+            ]
+            for item, representative, match_type, similarity in sorted(
+                copies, key=lambda c: (c[0].source_file, c[0].source_page, c[0].index)
+            ):
+                member = GroupMember(
+                    uid=item.uid,
+                    near_dup_group=result.groups[item.uid],
+                    group_size=result.group_size(item.uid),
+                    representative_id=uid_to_id[representative.uid],
+                    is_representative=item is representative,
+                    match_type=match_type,  # type: ignore[arg-type]
+                    similarity=similarity,
+                    university=bucket.adapter.university,
+                    faculty=bucket.adapter.faculty,
+                    subject=bucket.subject,  # type: ignore[arg-type]
+                    year=bucket.year,
+                    exam_type=self.exam_types[item.source_file],
+                    source_file=item.source_file,
+                    page=item.source_page,
+                    index=item.index,
+                    extraction=self.extraction[item.uid],
+                    text=item.text,
+                    subparts=item.subparts,
+                    answer=self.links.get(item.uid, Link()).answer,
+                )
+                rows.append(member.model_dump(mode="json"))
+        write_jsonl(self.paths.dataset / MEMBERS_FILE, rows)
 
     def _remove_stale(self, written: set[Path]) -> None:
         """Delete only builder-owned files (<uni>/<fac>/<subject>/<year>.json of a known adapter)

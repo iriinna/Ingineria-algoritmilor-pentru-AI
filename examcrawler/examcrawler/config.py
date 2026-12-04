@@ -12,7 +12,7 @@ from typing import Any, Literal, cast
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from examcrawler.models import SUBJECTS, Subject
+from examcrawler.models import SUBJECTS, ExamType, Subject
 
 ENV_HOME = "EXAMCRAWLER_HOME"
 
@@ -68,6 +68,8 @@ class DedupeSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     near_dup_threshold: float = Field(default=0.85, gt=0, le=1)
+    # Kept items this similar share a near_dup_group even when near_dup_threshold is higher.
+    link_threshold: float = Field(default=0.85, gt=0, le=1)
     minhash_num_perm: int = 128
     shingle_size: int = Field(default=3, ge=1)
     minhash_seed: int = 1
@@ -144,6 +146,8 @@ class AdapterConfig(BaseModel):
     university_slug: str
     faculty: str | None = None
     faculty_slug: str | None = None
+    # exam_type of PDFs whose file name and source page do not tell (see dataset/exam_type.py)
+    exam_type: ExamType = "admission"
     base_urls: list[str]
     landing_pages: dict[str, list[str]]
     fallback_landing_pages: list[str] = Field(default_factory=list)
@@ -206,7 +210,7 @@ def fold_text(value: str) -> str:
 
 @dataclass
 class SubjectMapper:
-    """Maps free-form strings ("Analiză matematică", "informatica.pdf") to canonical subjects."""
+    """Maps free-form strings ("Analiza matematica", "informatica.pdf") to canonical subjects."""
 
     aliases: dict[Subject, list[str]]
     _patterns: list[tuple[re.Pattern[str], Subject, int]] = field(default_factory=list, init=False)
