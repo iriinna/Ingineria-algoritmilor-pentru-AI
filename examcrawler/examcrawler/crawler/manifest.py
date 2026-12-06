@@ -64,6 +64,9 @@ class DownloadManifest:
     def urls_for_path(self, path: str) -> list[str]:
         return sorted({entry.url for entry in self.entries if entry.path == path})
 
+    def source_pages_for_path(self, path: str) -> list[str]:
+        return sorted({entry.source_page for entry in self.entries if entry.path == path and entry.source_page})
+
     def fetched_at_for_path(self, path: str) -> str | None:
         stamps = [entry.fetched_at for entry in self.entries if entry.path == path]
         return max(stamps) if stamps else None

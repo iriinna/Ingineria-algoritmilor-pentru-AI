@@ -3,6 +3,7 @@ university: "Politehnica Bucharest"
 university_slug: upb
 faculty: "Common admission tests (published by the Faculty of Applied Sciences and aggregated by admiterepoli.com / mateinfo.ro)"
 faculty_slug: comun
+exam_type: admission
 base_urls:
   - "https://www.physics.pub.ro/"
   - "https://admiterepoli.com/"
@@ -37,7 +38,7 @@ exclude_patterns:
   - 'whatsapp'
 requires_js: false
 known_unknowns:
-  - "physics.pub.ro is the Faculty of Applied Sciences site; its tests are the common UPB tests (AAM, GT, Fizică, Informatică), not ACS- or ETTI-specific ones."
+  - "physics.pub.ro is the Faculty of Applied Sciences site; its tests are the common UPB tests (AAM, GT, Fizica, Informatica), not ACS- or ETTI-specific ones."
   - "admiterepoli.com links many years to Google Drive; drive.google.com robots.txt disallows the download endpoint, so those files are reported as blocked."
   - "admiterepoli.com also lists University of Bucharest (MateInfoUB) tests; links after the first MateInfoUB heading are ignored here."
   - "mateinfo.ro is a fallback: its PDFs are used only for years/subjects the official sources do not have."

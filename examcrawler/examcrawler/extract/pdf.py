@@ -6,6 +6,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from examcrawler.config import ExtractionSettings, ProjectPaths
 from examcrawler.extract import ocr
@@ -48,6 +49,29 @@ def mojibake_ratio(text: str) -> float:
     return bad / len(chars)
 
 
+_FUNCTION_WORD_RE = re.compile(
+    r"(?i)\b(?:de|este|care|pentru|din|fie|se|cu|si|și|în|in|the|is|of|und|der|die|az|egy|es|és|then|begin|if)\b"
+)
+
+
+def _is_symbol_soup(text: str) -> bool:
+    """A font without a Unicode map can come out as plain ASCII punctuation ("$%&'()*+,0&2(1").
+    Dots are not counted: they are the leaders of tables of contents and answer sheets."""
+    chars = [ch for ch in text if not ch.isspace()]
+    if len(chars) < 200 or _FUNCTION_WORD_RE.search(text):
+        return False
+    return sum(1 for ch in chars if ch.isascii() and not ch.isalnum() and ch != ".") / len(chars) > 0.25
+
+
+_INK_MIN_RATIO = 0.008
+
+
+def _has_ink(page: Any) -> bool:
+    """True when the rendered page is visibly printed on (text drawn with unmapped fonts)."""
+    samples = page.get_pixmap(dpi=40, colorspace="gray", alpha=False).samples
+    return bool(samples) and sum(1 for b in samples if b < 160) / len(samples) > _INK_MIN_RATIO
+
+
 def looks_garbled(text: str) -> bool:
     """Heuristic: (cid:N) glyph refs, replacement chars or control chars dominate, or the text
     is mojibake from a broken font encoding."""
@@ -56,7 +80,7 @@ def looks_garbled(text: str) -> bool:
         return False
     bad = len(_CID_RE.findall(stripped)) * 6
     bad += sum(1 for ch in stripped if ch == "�" or (ord(ch) < 32 and ch not in "\n\t"))
-    return bad / max(len(stripped), 1) > 0.3 or mojibake_ratio(stripped) > 0.2
+    return bad / max(len(stripped), 1) > 0.3 or mojibake_ratio(stripped) > 0.2 or _is_symbol_soup(stripped)
 
 
 def annotate_math(text: str) -> str:
@@ -136,7 +160,7 @@ def extract_pdf(path: Path, settings: ExtractionSettings, source_path: str, sha2
             density = chars / area
             has_images = bool(page.get_images(full=False))
             needs_ocr = (
-                (chars < settings.ocr_min_chars_per_page and (has_images or chars == 0))
+                (chars < settings.ocr_min_chars_per_page and (has_images or chars == 0 or _has_ink(page)))
                 or (density < settings.ocr_min_text_density and has_images)
                 or looks_garbled(text)
             )

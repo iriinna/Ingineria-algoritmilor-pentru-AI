@@ -14,6 +14,7 @@ files whose headings cannot be read (broken font encoding).
 
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 import unicodedata
@@ -93,19 +94,18 @@ def split(path: Path, out_dir: Path, year: int, pages: str | None = None) -> dic
     return written
 
 
-def main(argv: list[str]) -> int:
-    if len(argv) < 3:
-        print(__doc__)
-        return 2
-    out_dir, year, rest = Path(argv[0]), int(argv[1]), argv[2:]
-    pages = None
-    if rest[:1] == ["--pages"]:
-        pages, rest = rest[1], rest[2:]
-    for name in rest:
-        for subject, dest in split(Path(name), out_dir, year, pages).items():
-            print(f"{name} -> {subject}: {dest} ({pymupdf.open(dest).page_count} pages)")
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("out_dir", type=Path, help="folder that receives <year>/<subject>/<stem>.pdf")
+    parser.add_argument("year", type=int, help="exam year of the files")
+    parser.add_argument("--pages", metavar="SPEC", help="assign whole pages, e.g. math=1-2,programming=3-4")
+    parser.add_argument("files", nargs="+", type=Path, metavar="FILE.pdf")
+    args = parser.parse_args(argv)
+    for path in args.files:
+        for subject, dest in split(path, args.out_dir, args.year, args.pages).items():
+            print(f"{path} -> {subject}: {dest} ({pymupdf.open(dest).page_count} pages)")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())

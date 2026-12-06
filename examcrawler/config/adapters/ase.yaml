@@ -3,6 +3,7 @@ university: "Bucharest University of Economic Studies"
 university_slug: ase
 faculty: "Faculty of Cybernetics, Statistics and Economic Informatics"
 faculty_slug: csie
+exam_type: simulation
 base_urls:
   - "https://ase.ro/"
 landing_pages:

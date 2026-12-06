@@ -6,6 +6,8 @@ subject from its ``subject_rules`` / the subject map, both applied to the file n
 archive name). ``--year`` / ``--subject`` override the guess. Each file is copied into
 ``data/raw/`` and recorded in the manifest with ``url = manual:<file>[!/<member>]`` and
 ``source_page = manual``, so ``extract`` and ``build-dataset`` pick it up unchanged.
+``kind="solution"`` is for answer sheets and solutions, which ``exclude_patterns`` ("barem")
+would otherwise reject.
 """
 
 from __future__ import annotations
@@ -55,7 +57,7 @@ def import_files(
             if not body.startswith(PDF_MAGIC):
                 outcome.skipped[url] = "not a PDF"
                 continue
-            if adapter._excluded(name):
+            if kind != "solution" and adapter._excluded(name):
                 outcome.skipped[url] = "matches exclude_patterns"
                 continue
             y = year if year is not None else adapter._find_year([name])

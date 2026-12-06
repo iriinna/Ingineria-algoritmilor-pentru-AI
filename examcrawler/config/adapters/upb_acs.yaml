@@ -3,6 +3,7 @@ university: "Politehnica Bucharest"
 university_slug: upb
 faculty: "Automatic Control and Computers"
 faculty_slug: acs
+exam_type: admission
 base_urls:
   - "https://acs.pub.ro/"
   - "https://admitere.pub.ro/"

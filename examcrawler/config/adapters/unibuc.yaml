@@ -3,6 +3,7 @@ university: "University of Bucharest"
 university_slug: unibuc
 faculty: "Faculty of Mathematics and Computer Science"
 faculty_slug: fmi
+exam_type: admission
 base_urls:
   - "https://fmi.unibuc.ro/"
 landing_pages:

@@ -3,6 +3,7 @@ university: "Alexandru Ioan Cuza University of Iași"
 university_slug: uaic
 faculty: "Faculty of Computer Science"
 faculty_slug: info
+exam_type: admission
 base_urls:
   - "https://www.info.uaic.ro/"
   - "https://info.uaic.ro/"

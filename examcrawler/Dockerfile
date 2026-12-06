@@ -20,7 +20,6 @@ RUN pip install --no-cache-dir -r requirements.txt \
 
 COPY config ./config
 COPY examcrawler ./examcrawler
-COPY examples ./examples
 RUN pip install --no-cache-dir --no-deps .
 
 RUN mkdir -p /app/data /app/logs /app/reports

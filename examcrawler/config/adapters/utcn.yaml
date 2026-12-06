@@ -3,6 +3,7 @@ university: "Technical University of Cluj-Napoca"
 university_slug: utcn
 faculty: "Faculty of Automation and Computer Science"
 faculty_slug: ac
+exam_type: practice
 base_urls:
   - "https://ac.utcluj.ro/"
   - "https://admitere.utcluj.ro/"

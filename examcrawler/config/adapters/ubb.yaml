@@ -3,6 +3,7 @@ university: "Babeș-Bolyai University"
 university_slug: ubb
 faculty: "Faculty of Mathematics and Computer Science"
 faculty_slug: mate_info
+exam_type: admission
 base_urls:
   - "https://www.cs.ubbcluj.ro/"
 landing_pages:

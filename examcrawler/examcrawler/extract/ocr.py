@@ -58,6 +58,22 @@ def _render_with_pymupdf(pdf_path: Path, page_no: int, dpi: int) -> Any | None:
         return None
 
 
+# Fewer characters than this from a page that needed OCR means Tesseract found no text block.
+_MIN_OCR_CHARS = 50
+
+
+def _flatten_background(image: Any) -> Any:
+    """Divide by the blurred image: evens out the shadows and grey paper of phone photos, on
+    which Tesseract's page segmentation otherwise finds no text at all."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    grey = image.convert("L")
+    background = np.asarray(grey.filter(ImageFilter.GaussianBlur(40)), dtype=float)
+    flat = np.asarray(grey, dtype=float) / np.maximum(background, 1.0) * 255 - 40
+    return Image.fromarray(np.clip(flat, 0, 255).astype("uint8"))
+
+
 def ocr_page(pdf_path: Path, page_no: int, dpi: int = 300, languages: str = "ron+eng") -> str | None:
     """OCR one page (1-based). Returns None when OCR is not available or fails."""
     if not ocr_available():
@@ -69,7 +85,11 @@ def ocr_page(pdf_path: Path, page_no: int, dpi: int = 300, languages: str = "ron
     import pytesseract
 
     try:
-        return str(pytesseract.image_to_string(image, lang=languages))
+        text = str(pytesseract.image_to_string(image, lang=languages))
+        if len(text.strip()) < _MIN_OCR_CHARS:
+            retry = str(pytesseract.image_to_string(_flatten_background(image), lang=languages, config="--psm 4"))
+            text = max(text, retry, key=lambda t: len(t.strip()))
+        return text
     except pytesseract.TesseractError as exc:
         if "+" in languages:
             log.warning("ocr_lang_fallback", languages=languages, error=str(exc))

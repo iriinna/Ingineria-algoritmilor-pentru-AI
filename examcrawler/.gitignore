@@ -11,6 +11,5 @@ venv/
 data/
 logs/
 reports/
-!examples/
 
 *.bak-*/

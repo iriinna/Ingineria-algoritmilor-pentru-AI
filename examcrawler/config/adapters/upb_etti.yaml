@@ -3,6 +3,7 @@ university: "Politehnica Bucharest"
 university_slug: upb
 faculty: "Electronics, Telecommunications and Information Technology"
 faculty_slug: etti
+exam_type: admission
 base_urls:
   - "https://etti.pub.ro/"
   - "https://admitere.pub.ro/"
