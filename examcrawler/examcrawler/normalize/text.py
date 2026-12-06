@@ -42,10 +42,19 @@ _COMMA_IN_WORD = re.compile(rf"(?<=[{_LETTERS}])([sStT]),(?=[{_LETTERS}])")
 _COMMA_WORD_SI = re.compile(rf"(?<![\w,])([sS]),i(?![{_LETTERS}0-9])")
 _COMMA_WORD_START = re.compile(rf"(?<![\w,])([sStT]),(?=[{_LETTERS}]{{2}})")
 _COMMA_MAP = {"s": "ș", "S": "Ș", "t": "ț", "T": "Ț"}
+# LaTeX PDFs print the cedilla as its own character, after the letter ("func\u0074¸ia") or before it
+# ("¸si"); NFKC turns that character into a space and a combining mark.
+_LOOSE_CEDILLA = re.compile("(?: ?[\u0327\u0326]|\u00b8)")
+_CEDILLA_AFTER = re.compile("([sStT])\u00b8")
+_CEDILLA_BEFORE = re.compile("\u00b8([sStT])")
 
 
 def repair_romanian_diacritics(text: str) -> str:
-    """Rejoin detached breve/circumflex accents and comma-below written as a comma."""
+    """Rejoin detached breve/circumflex/cedilla accents and comma-below written as a comma."""
+    if _LOOSE_CEDILLA.search(text):
+        text = _LOOSE_CEDILLA.sub("\u00b8", unicodedata.normalize("NFC", text))
+        text = _CEDILLA_AFTER.sub(lambda m: _COMMA_MAP[m.group(1)], text)
+        text = _CEDILLA_BEFORE.sub(lambda m: _COMMA_MAP[m.group(1)], text)
     if "\u02d8" in text or "\u0306" in text:
         text = _BREVE.sub(lambda m: "ă" if m.group(1) == "a" else "Ă", text)
     if "\u02c6" in text or "\u0302" in text:

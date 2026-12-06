@@ -4,8 +4,9 @@ Passes:
 1. Per bucket (adapter/subject/year), in deterministic order: exact hash, then near-duplicate.
    The first occurrence is kept; every removal is mapped to the kept item. ``scope`` tells
    whether the copy came from the same PDF or another PDF in the bucket.
-2. Global pass over all kept items: near-duplicate groups across buckets (e.g. a test reused
-   in another year or shared by two faculties). Nothing is removed; every item gets a stable
+2. Global pass over all kept items, with ``link_threshold``: near-duplicate groups across buckets
+   (e.g. a test reused in another year or shared by two faculties) and, when the removal threshold
+   is higher, inside a bucket. Nothing is removed; every item gets a stable
    ``near_dup_group`` id shared by all members of its group.
 
 Similarities reported are exact Jaccard values over shingle sets; MinHash/LSH only proposes
@@ -15,6 +16,8 @@ candidates, so results are deterministic and auditable.
 from __future__ import annotations
 
 import hashlib
+import re
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
@@ -35,6 +38,8 @@ class DedupItem:
     text: str
     subparts: list[str] = field(default_factory=list)
     order_key: tuple[object, ...] = ()
+    label: str | None = None
+    group: str | None = None
 
     @property
     def full_text(self) -> str:
@@ -62,6 +67,18 @@ def jaccard(a: set[str], b: set[str]) -> float:
     return len(a & b) / union if union else 0.0
 
 
+_SHARED_STATEMENT_RE = re.compile(r"^\s*(?:Problemele|Exercițiile)\s+\d+.*$", re.M)
+
+
+def same_block(a: DedupItem, b: DedupItem) -> bool:
+    """Two questions of one paper on the same shared statement ("Problemele 58. si 59. se refera la
+    ..."): the statement is repeated in both, so they look alike without being copies."""
+    if a.source_file != b.source_file:
+        return False
+    first, second = _SHARED_STATEMENT_RE.search(a.text), _SHARED_STATEMENT_RE.search(b.text)
+    return bool(first and second and first.group() == second.group())
+
+
 @dataclass
 class DedupResult:
     kept: dict[str, list[DedupItem]]
@@ -71,12 +88,20 @@ class DedupResult:
     bucket_reports: list[BucketReport]
     cross_groups: list[CrossGroup]
 
+    def __post_init__(self) -> None:
+        self._sizes = Counter(self.groups.values())
+
+    def group_size(self, uid: str) -> int:
+        """Copies in the item's group across all buckets, removed ones included."""
+        return self._sizes[self.groups[uid]]
+
 
 class Deduper:
     def __init__(self, settings: DedupeSettings) -> None:
         self.settings = settings
         self.threshold = settings.near_dup_threshold
-        self.lsh_threshold = max(0.3, self.threshold - 0.15)
+        self.link_threshold = min(settings.link_threshold, self.threshold)
+        self.lsh_threshold = max(0.3, self.link_threshold - 0.15)
 
     def _minhash(self, items: Iterable[str]) -> MinHash:
         mh = MinHash(num_perm=self.settings.minhash_num_perm, seed=self.settings.minhash_seed)
@@ -117,6 +142,8 @@ class Deduper:
                 for candidate_uid in sorted(lsh.query(mh)):
                     candidate = by_uid[candidate_uid]
                     similarity = jaccard(sh, shingle_sets[candidate_uid])
+                    if same_block(item, candidate):
+                        continue
                     if similarity >= self.threshold and (best is None or similarity > best[0]):
                         best = (similarity, candidate)
                 if best is not None:
@@ -183,6 +210,7 @@ class Deduper:
             else:
                 parent[ra] = rb
 
+        by_uid = {item.uid: item for item in ordered}
         lsh = self._new_lsh()
         by_hash: dict[str, str] = {}
         for item in ordered:
@@ -193,7 +221,9 @@ class Deduper:
                 by_hash[digest] = item.uid
             mh = minhashes[item.uid]
             for candidate in sorted(lsh.query(mh)):
-                if jaccard(shingle_sets[item.uid], shingle_sets[candidate]) >= self.threshold:
+                if same_block(item, by_uid[candidate]):
+                    continue
+                if jaccard(shingle_sets[item.uid], shingle_sets[candidate]) >= self.link_threshold:
                     union(candidate, item.uid)
             lsh.insert(item.uid, mh)
 
