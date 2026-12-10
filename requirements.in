@@ -1,0 +1,8 @@
+-e ./examcrawler
+jsonschema
+numpy
+scipy
+scikit-learn
+matplotlib
+openpyxl
+python-docx

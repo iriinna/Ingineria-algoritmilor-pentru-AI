@@ -1,0 +1,15 @@
+*.pyc
+*.log
+
+/__pycache__/
+/examcrawler/data.bak-20261127/
+/examcrawler/reports.bak-20261127/
+/examcrawler/data/
+examcrawler/reports/
+/data/raw
+/raw_pdfs.zip
+/reports/pii_removed.csv
+__pycache__/
+/annotation/llm_runs/
+/.mypy_cache/
+/extra/
