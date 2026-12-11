@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Answer or solution linked to a corpus item",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "answer": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "solution": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "answer_source_file": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "answer",
+    "solution",
+    "answer_source_file"
+  ],
+  "additionalProperties": false
+}

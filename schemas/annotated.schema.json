@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RO-Admitere annotated item",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject": {
+      "enum": [
+        "math",
+        "informatics"
+      ]
+    },
+    "university": {
+      "enum": [
+        "UBB",
+        "UniBuc",
+        "UPB",
+        "UTCN",
+        "UAIC",
+        "ASE"
+      ]
+    },
+    "faculty": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "year": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1990,
+      "maximum": 2026
+    },
+    "exam_type": {
+      "enum": [
+        "admission",
+        "mock"
+      ]
+    },
+    "source_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^https?://"
+    },
+    "doc_file": {
+      "type": "string",
+      "pattern": "\\.pdf$"
+    },
+    "page": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "extraction": {
+      "enum": [
+        "text",
+        "ocr",
+        "manual"
+      ]
+    },
+    "has_options": {
+      "type": "boolean"
+    },
+    "options": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "minItems": 3
+    },
+    "answer": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "solution": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "points": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "multipleOf": 0.25
+    },
+    "near_dup_group": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "group_size": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "group_universities": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "UBB",
+          "UniBuc",
+          "UPB",
+          "UTCN",
+          "UAIC",
+          "ASE"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "topic": {
+      "enum": [
+        "numbers_sets_logic",
+        "functions_basic",
+        "equations_inequalities",
+        "sequences_progressions",
+        "combinatorics_probability",
+        "complex_numbers",
+        "polynomials",
+        "matrices_determinants_systems",
+        "algebraic_structures",
+        "limits_continuity",
+        "derivatives",
+        "integrals",
+        "trigonometry",
+        "geometry_analytic",
+        "geometry_synthetic",
+        "math_other",
+        "cs_basics",
+        "cs_number_algorithms",
+        "cs_arrays_sorting",
+        "cs_matrices",
+        "cs_strings",
+        "cs_recursion",
+        "cs_backtracking",
+        "cs_dynamic_programming",
+        "cs_graphs_trees",
+        "cs_data_structures",
+        "cs_other",
+        null
+      ]
+    },
+    "item_type": {
+      "enum": [
+        "program",
+        "multiple_choice",
+        "proof",
+        "problem",
+        null
+      ]
+    },
+    "difficulty": {
+      "enum": [
+        1,
+        2,
+        3,
+        null
+      ]
+    },
+    "label_source": {
+      "const": "llm"
+    }
+  },
+  "required": [
+    "id",
+    "text",
+    "subject",
+    "university",
+    "faculty",
+    "year",
+    "exam_type",
+    "source_url",
+    "doc_file",
+    "page",
+    "extraction",
+    "has_options",
+    "options",
+    "answer",
+    "solution",
+    "points",
+    "near_dup_group",
+    "group_size",
+    "group_universities",
+    "topic",
+    "item_type",
+    "difficulty",
+    "label_source"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "has_options": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "options": {
+            "type": "array"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "options": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "subject": {
+            "const": "math"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "topic": {
+            "enum": [
+              "numbers_sets_logic",
+              "functions_basic",
+              "equations_inequalities",
+              "sequences_progressions",
+              "combinatorics_probability",
+              "complex_numbers",
+              "polynomials",
+              "matrices_determinants_systems",
+              "algebraic_structures",
+              "limits_continuity",
+              "derivatives",
+              "integrals",
+              "trigonometry",
+              "geometry_analytic",
+              "geometry_synthetic",
+              "math_other",
+              null
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "subject": {
+            "const": "informatics"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "topic": {
+            "enum": [
+              "cs_basics",
+              "cs_number_algorithms",
+              "cs_arrays_sorting",
+              "cs_matrices",
+              "cs_strings",
+              "cs_recursion",
+              "cs_backtracking",
+              "cs_dynamic_programming",
+              "cs_graphs_trees",
+              "cs_data_structures",
+              "cs_other",
+              null
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

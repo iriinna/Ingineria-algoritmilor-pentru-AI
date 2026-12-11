@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Duplicate removed from the corpus",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "university": {
+      "enum": [
+        "UBB",
+        "UniBuc",
+        "UPB",
+        "UTCN",
+        "UAIC",
+        "ASE"
+      ]
+    },
+    "year": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1990,
+      "maximum": 2026
+    },
+    "doc_file": {
+      "type": "string",
+      "pattern": "\\.pdf$"
+    },
+    "near_dup_group": {
+      "type": "string"
+    },
+    "kept_id": {
+      "type": "string"
+    },
+    "similarity_to_kept": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "id",
+    "text",
+    "university",
+    "year",
+    "doc_file",
+    "near_dup_group",
+    "kept_id",
+    "similarity_to_kept"
+  ],
+  "additionalProperties": false
+}

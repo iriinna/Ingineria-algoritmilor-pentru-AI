@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RO-Admitere corpus item",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject": {
+      "enum": [
+        "math",
+        "informatics"
+      ]
+    },
+    "university": {
+      "enum": [
+        "UBB",
+        "UniBuc",
+        "UPB",
+        "UTCN",
+        "UAIC",
+        "ASE"
+      ]
+    },
+    "faculty": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "year": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1990,
+      "maximum": 2026
+    },
+    "exam_type": {
+      "enum": [
+        "admission",
+        "mock"
+      ]
+    },
+    "source_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^https?://"
+    },
+    "doc_file": {
+      "type": "string",
+      "pattern": "\\.pdf$"
+    },
+    "page": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "extraction": {
+      "enum": [
+        "text",
+        "ocr",
+        "manual"
+      ]
+    },
+    "has_options": {
+      "type": "boolean"
+    },
+    "options": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "minItems": 3
+    },
+    "answer": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "solution": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "points": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "multipleOf": 0.25
+    },
+    "near_dup_group": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "group_size": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "group_universities": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "UBB",
+          "UniBuc",
+          "UPB",
+          "UTCN",
+          "UAIC",
+          "ASE"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "id",
+    "text",
+    "subject",
+    "university",
+    "faculty",
+    "year",
+    "exam_type",
+    "source_url",
+    "doc_file",
+    "page",
+    "extraction",
+    "has_options",
+    "options",
+    "answer",
+    "solution",
+    "points",
+    "near_dup_group",
+    "group_size",
+    "group_universities"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "has_options": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "options": {
+            "type": "array"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "options": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}
