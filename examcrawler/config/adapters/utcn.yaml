@@ -1,0 +1,38 @@
+slug: utcn
+university: "Technical University of Cluj-Napoca"
+university_slug: utcn
+faculty: "Faculty of Automation and Computer Science"
+faculty_slug: ac
+base_urls:
+  - "https://ac.utcluj.ro/"
+  - "https://admitere.utcluj.ro/"
+  - "https://admitereonline.utcluj.ro/"
+direct_pdfs:
+  - url: "https://admitereonline.utcluj.ro/docs/curent/2025-Teste-Grila-UTCN.pdf"
+    year: 2025
+    subject: math
+    label: "Teste grilă de matematică UTCN 2025"
+landing_pages:
+  subjects: []
+selectors:
+  year_regex: '\b(20[0-2][0-9])\b'
+  year_links: "a[href*='admitere']"
+  subject_links: "a[href*='subiect'], a[href*='model'], a[href*='exemple']"
+  pdf_links: "a[href$='.pdf'], a[href$='.PDF']"
+  results_links: "a[href*='rezultat'], a[href*='admisi']"
+results_keywords: ["rezultat", "admisi", "respinsi", "liste", "clasament"]
+exclude_patterns:
+  - '\.docx?$'
+  - 'regulament'
+  - 'metodologie'
+  - 'barem'
+  - 'contract'
+  - 'plan(%20|[\s_-])*(de(%20|[\s_-])*)?[iî]nv'
+  - '(^|[/_])\d?_?pl_'
+  - 'fise?.?discipl'
+  - 'master|candida|planificare|rezultat|admi[sș]i|asteptare|retra[sș]i|eliminati|anunt'
+requires_js: false
+known_unknowns:
+  - "The 2025 grila collection is listed under year 2025 (its edition); it also contains older admission tests."
+  - "Checked live (Dec 2026): ac.utcluj.ro and admitereonline.utcluj.ro publish no past subjects besides the grila collection; admitere.utcluj.ro timed out."
+  - "UTCN may publish math and informatics in one combined PDF; such links are classified by link text and skipped if ambiguous."

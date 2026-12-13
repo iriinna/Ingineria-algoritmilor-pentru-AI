@@ -1,0 +1,19 @@
+Toate subiectele sunt obligatorii. Se acordă 10 puncte din oficiu.
+Timpul de lucru efectiv este de 3 ore.
+SUBIECTUL I (30 de puncte)
+1. Calculați suma 1 + 2 + 3 + 4 + 5.
+2. Determinați valoarea numărului real a pentru care 2a + 1 = 7.
+Se acordă 1.5 puncte pentru scrierea corectă a rezultatului.
+3. Rezolvați ecuația x² - 5x + 6 = 0.
+1 punct
+SUBIECTUL al II-lea (30 de puncte)
+a) Arătați că det(A) = 1.
+b) Calculați A² - 2A.
+c) Determinați inversa matricei A.
+SUBIECTUL al III-lea (30 de puncte)
+Ex. 1 Se consideră funcția f : ℝ → ℝ, f(x) = eˣ - x.
+Ex. 2 Calculați limita șirului aₙ = (1 + 1/n)ⁿ.
+I. Algebră
+1. Fie x și y numere reale cu x + y = 3.
+II. Analiză
+1. Calculați integrala funcției g(x) = 2x pe intervalul [0, 1].

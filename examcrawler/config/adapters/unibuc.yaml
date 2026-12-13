@@ -1,0 +1,34 @@
+slug: unibuc
+university: "University of Bucharest"
+university_slug: unibuc
+faculty: "Faculty of Mathematics and Computer Science"
+faculty_slug: fmi
+base_urls:
+  - "https://fmi.unibuc.ro/"
+landing_pages:
+  subjects:
+    - "https://fmi.unibuc.ro/admitere/"
+    - "https://fmi.unibuc.ro/admitere-licenta-iulie-2025/"
+  results:
+    - "https://fmi.unibuc.ro/admitere/"
+selectors:
+  year_regex: '\b(20[0-2][0-9])\b'
+  year_links: "a[href*='admitere']"
+  subject_links: "a[href*='subiect'], a[href*='model'], a[href*='examen']"
+  pdf_links: "a[href$='.pdf'], a[href$='.PDF']"
+  results_links: "a[href*='rezultat'], a[href*='admisi'], a[href*='liste']"
+results_keywords: ["rezultat", "admisi", "respinsi", "liste", "clasament", "ierarhi"]
+exclude_patterns:
+  - '\.docx?$'
+  - 'regulament'
+  - 'metodologie'
+  - 'barem'
+  - 'contract'
+  - 'cerere'
+  - 'taxa'
+requires_js: false
+known_unknowns:
+  - "Not verified live at implementation time: exact landing URLs; the FMI admission page slug changes every year (e.g. admitere-licenta-iulie-2025)."
+  - "Past subjects are linked as Google Drive folders, not direct PDFs; Drive folders need JS/API access and are NOT followed. Download them manually into data/raw/unibuc/fmi/<year>/<subject>/subject/ if needed."
+  - "Whether admission result lists of older years remain online is unknown."
+  - "CTI-domain subjects combine math and programming in one PDF; the adapter classifies by link text only and skips ambiguous links."
