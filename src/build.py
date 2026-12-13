@@ -1,4 +1,4 @@
-"""Construiește dataset.json din fișierele transcrise și îl validează."""
+"""Construieste dataset.json din fisierele transcrise si il valideaza."""
 import json, sys
 import cti2018, cti2019, probleme
 
@@ -78,16 +78,16 @@ def checks():
         errs += [f"{it['id']}: {e.message}" for e in v.iter_errors(it)]
         if it["tip_item"] == "grila":
             if it["raspuns_corect"] not in "ABCD" or len(it["raspuns_corect"]) != 1:
-                errs.append(f"{it['id']}: răspuns de grilă invalid")
+                errs.append(f"{it['id']}: raspuns de grila invalid")
             if len(set(it["optiuni"].values())) != 4:
-                errs.append(f"{it['id']}: opțiuni duplicate")
+                errs.append(f"{it['id']}: optiuni duplicate")
         else:
             if it["optiuni"] is not None or not it["barem"]:
-                errs.append(f"{it['id']}: problemă fără barem sau cu opțiuni")
+                errs.append(f"{it['id']}: problema fara barem sau cu optiuni")
         for field in ("enunt_latex", "context", "raspuns_corect", "barem"):
             t = it[field] or ""
             if t.count("$") % 2:
-                errs.append(f"{it['id']}.{field}: număr impar de $")
+                errs.append(f"{it['id']}.{field}: numar impar de $")
             if t.count("{") != t.count("}"):
                 errs.append(f"{it['id']}.{field}: acolade neechilibrate")
             if any(ch in t for ch in "ı̂ş0ţ") and "ı" in t:
@@ -97,8 +97,8 @@ def checks():
         errs.append("ID-uri duplicate")
     enunturi = [(it["context"] or "") + it["enunt_latex"] for it in items]
     if len(enunturi) != len(set(enunturi)):
-        errs.append("enunțuri duplicate")
-    # punctajul total pe subiect trebuie să fie 9 (+1 oficiu = 10)
+        errs.append("enunturi duplicate")
+    # punctajul total pe subiect trebuie sa fie 9 (+1 oficiu = 10)
     from collections import defaultdict
     tot = defaultdict(float)
     for it in items:
@@ -106,7 +106,7 @@ def checks():
             tot[(it["domeniu_admitere"], it["an"], it["subiect"])] += it["punctaj"]
     for k, s in tot.items():
         if abs(s - 9) > 1e-9:
-            errs.append(f"punctaj subiect {k} = {s}, așteptat 9 (+1 oficiu)")
+            errs.append(f"punctaj subiect {k} = {s}, asteptat 9 (+1 oficiu)")
     return errs
 
 if __name__ == "__main__":

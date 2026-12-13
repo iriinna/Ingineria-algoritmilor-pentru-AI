@@ -1,7 +1,7 @@
 SRC = "CTI_2018_varianta_1.pdf"
 META = dict(an=2018, sesiune="Iulie", data="2018-07-15", domeniu_admitere="Calculatoare și Tehnologia Informației")
 
-# (enunt, {A,B,C,D}, raspuns) — Matematică, varianta 1
+# (enunt, {A,B,C,D}, raspuns) — Matematica, varianta 1
 MATE = [
  (r"Numărul rădăcinilor reale ale ecuației $\sqrt[4]{x} + \sqrt[4]{97 - x} = 5$ este:",
   ["$0$", "$1$", "$2$", "$4$"], "C"),

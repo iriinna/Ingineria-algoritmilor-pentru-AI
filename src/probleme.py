@@ -1,4 +1,4 @@
-# Subiecte cu rezolvare (domeniile Matematică și Informatică), un item per subpunct.
+# Subiecte cu rezolvare (domeniile Matematica si Informatica), un item per subpunct.
 # Format subiect: (cod, nume_subiect, disciplina, context, [(litera, enunt, raspuns|None, barem, punctaj), ...])
 
 NOTE_PROG = "Programele vor fi scrise într-unul dintre limbajele de programare studiate în liceu (Pascal, C, C++). Pentru fiecare soluție se vor descrie informal detaliile algoritmului folosit și ale implementării sub formă de program: semnificația variabilelor, a structurilor de date, a structurilor repetitive și a instrucțiunilor condiționale."
