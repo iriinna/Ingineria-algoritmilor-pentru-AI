@@ -1,0 +1,3 @@
+id,answer,reason
+unibuc-programming-2023-002,B,"barem≠rezolvare; recalculat: n/2 pasi × log2(n) pasi = O(n·log2n), verificat numarand pasii in Python"
+unibuc-programming-2023-003,C,"barem≠rezolvare; recalculat: Ana pierde numai la multiplii de 3, deci din 10, 15, 23, 35, 44 castiga 4 jocuri"
