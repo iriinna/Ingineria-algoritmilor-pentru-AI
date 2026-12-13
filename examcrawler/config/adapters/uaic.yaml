@@ -1,0 +1,39 @@
+slug: uaic
+university: "Alexandru Ioan Cuza University of Iași"
+university_slug: uaic
+faculty: "Faculty of Computer Science"
+faculty_slug: info
+base_urls:
+  - "https://www.info.uaic.ro/"
+  - "https://info.uaic.ro/"
+landing_pages:
+  subjects:
+    - "https://info.uaic.ro/admitere-licenta/"
+    - "https://info.uaic.ro/category/anunturi-admitere-licenta/"
+follow_archives: true
+subject_rules:
+  - pattern: '[-_/]info([-_./]|$)|FII-INFO'
+    subject: programming
+  - pattern: '[-_/]mate(matica)?([-_./]|$)|FII-MATE'
+    subject: math
+selectors:
+  year_regex: '\b(20[0-2][0-9])\b'
+  subject_links: "a[href*='subiect'], a[href*='subicte'], a[href*='bareme']"
+  pdf_links: "a[href$='.pdf'], a[href$='.PDF']"
+  results_links: "a[href*='rezultat'], a[href*='admisi']"
+results_keywords: ["rezultat", "admisi", "respinsi", "liste", "clasament"]
+exclude_patterns:
+  - '\.docx?$'
+  - 'regulament'
+  - 'metodologie'
+  - 'barem'
+  - 'contract'
+  - 'plan(%20|[\s_-])*(de(%20|[\s_-])*)?[iî]nv'
+  - 'fise?.?discipl'
+  - '[-_]en\.pdf$|engleză|engleza'
+requires_js: false
+known_unknowns:
+  - "cdn-1.info.uaic.ro (where every UAIC subject PDF and zip is stored) has robots.txt Disallow: /. With robots respected the crawler only reports these files; download them by hand and use `import-files --university uaic`."
+  - "Not verified live at implementation time: info.uaic.ro admission page paths."
+  - "FII admission has in some years been based on baccalaureate grades only (no written test); such years produce no subjects."
+  - "Math subjects may live on the Faculty of Mathematics site (math.uaic.ro), which is not crawled."

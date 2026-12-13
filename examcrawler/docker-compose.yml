@@ -1,0 +1,12 @@
+services:
+  examcrawler:
+    build: .
+    image: examcrawler:1.0.0
+    environment:
+      EXAMCRAWLER_HOME: /app
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./reports:/app/reports
+      - ./config:/app/config:ro
+    command: ["pipeline", "--university", "all"]

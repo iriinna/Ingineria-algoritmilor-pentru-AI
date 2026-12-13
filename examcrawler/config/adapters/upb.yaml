@@ -1,0 +1,43 @@
+slug: upb
+university: "Politehnica Bucharest"
+university_slug: upb
+faculty: "Common admission tests (published by the Faculty of Applied Sciences and aggregated by admiterepoli.com / mateinfo.ro)"
+faculty_slug: comun
+base_urls:
+  - "https://www.physics.pub.ro/"
+  - "https://admiterepoli.com/"
+landing_pages:
+  subjects:
+    - "https://www.physics.pub.ro/Admitere/subiecte.html"
+    - "https://admiterepoli.com/subiecte"
+fallback_landing_pages:
+  - "https://www.mateinfo.ro/admitere-facultate-examene-matematica/admitere-politehnica-subiecte-rezolvate-matematica/subiecte-upb-subiecte-cu-rezolvari-complete"
+selectors:
+  year_regex: '\b(20[0-2][0-9])\b'
+  pdf_links: "a[href$='.pdf'], a[href$='.PDF']"
+download_link_patterns:
+  - '^https://www\.mateinfo\.ro/.+/\d+-[^/]+/file$'
+subject_rules:
+  - pattern: 'Algebra|Analiza|AAM|Geometrie|Trigonometrie|(^|[/_])GT[_.]|(^|[\s/_])Mate(\s|$)'
+    subject: math
+  - pattern: 'Informatic|(^|[/_])Info[_.]|(^|\s)Info(\s|$)'
+    subject: programming
+  - pattern: 'Fizic|(^|[/_])Fiz[_.]'
+    subject: physics
+results_keywords: ["rezultat", "admisi", "respinsi", "clasament"]
+exclude_patterns:
+  - '\.docx?$'
+  - 'regulament'
+  - 'metodologie'
+  - 'barem'
+  - 'rezolvare'
+  - 'solutii'
+  - 'chimie'
+  - '(^|[/_])C[AO]_'
+  - 'whatsapp'
+requires_js: false
+known_unknowns:
+  - "physics.pub.ro is the Faculty of Applied Sciences site; its tests are the common UPB tests (AAM, GT, Fizică, Informatică), not ACS- or ETTI-specific ones."
+  - "admiterepoli.com links many years to Google Drive; drive.google.com robots.txt disallows the download endpoint, so those files are reported as blocked."
+  - "admiterepoli.com also lists University of Bucharest (MateInfoUB) tests; links after the first MateInfoUB heading are ignored here."
+  - "mateinfo.ro is a fallback: its PDFs are used only for years/subjects the official sources do not have."

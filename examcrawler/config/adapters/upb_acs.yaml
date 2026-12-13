@@ -1,0 +1,33 @@
+slug: upb_acs
+university: "Politehnica Bucharest"
+university_slug: upb
+faculty: "Automatic Control and Computers"
+faculty_slug: acs
+base_urls:
+  - "https://acs.pub.ro/"
+  - "https://admitere.pub.ro/"
+landing_pages:
+  subjects:
+    - "https://acs.pub.ro/admitere/licenta/"
+    - "https://admitere.pub.ro/Admitere/site/subiecte"
+  results:
+    - "https://acs.pub.ro/admitere/licenta/"
+selectors:
+  year_regex: '\b(20[0-2][0-9])\b'
+  year_links: "a[href*='20']"
+  subject_links: "a[href*='subiect'], a[href*='model'], a[href*='test']"
+  pdf_links: "a[href$='.pdf'], a[href$='.PDF']"
+  results_links: "a[href*='rezultat'], a[href*='lista']"
+results_keywords: ["rezultat", "admisi", "respinsi", "lista", "liste", "clasament"]
+exclude_patterns:
+  - '\.docx?$'
+  - 'regulament'
+  - 'metodologie'
+  - 'barem'
+  - 'contract'
+  - 'cazare'
+requires_js: false
+known_unknowns:
+  - "Not verified live at implementation time: acs.pub.ro admission page path and the central admitere.pub.ro subject archive path."
+  - "UPB publishes a common test for several faculties; files shared with upb_etti are tagged via the global near_dup_group pass, not removed per faculty."
+  - "Result lists may be behind the admitere.pub.ro candidate login or published only as HTML tables; HTML tables are not treated as results."

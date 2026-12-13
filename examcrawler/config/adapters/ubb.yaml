@@ -1,0 +1,33 @@
+slug: ubb
+university: "Babeș-Bolyai University"
+university_slug: ubb
+faculty: "Faculty of Mathematics and Computer Science"
+faculty_slug: mate_info
+base_urls:
+  - "https://www.cs.ubbcluj.ro/"
+landing_pages:
+  subjects:
+    - "https://www.cs.ubbcluj.ro/admitere/licenta/"
+    - "https://www.cs.ubbcluj.ro/admitere/licenta/subiecte-admitere/"
+  results:
+    - "https://www.cs.ubbcluj.ro/admitere/licenta/rezultate/"
+selectors:
+  year_regex: '\b(20[0-2][0-9])\b'
+  year_links: "a[href*='admitere']"
+  subject_links: "a[href*='subiect'], a[href*='model'], a[href*='concurs']"
+  pdf_links: "a[href$='.pdf'], a[href$='.PDF']"
+  results_links: "a[href*='rezultat'], a[href*='admisi']"
+results_keywords: ["rezultat", "admisi", "respinsi", "liste", "clasament"]
+exclude_patterns:
+  - '\.docx?$'
+  - 'regulament'
+  - 'metodologie'
+  - 'barem'
+  - 'contract'
+  - 'magyar|_hu\b|_de\b'
+  - '(^|[^a-z])(tematica|programa(?!r)|definitivat|gradul|marcus|organigrama|orgranigrama)'
+requires_js: false
+known_unknowns:
+  - "Not verified live at implementation time: cs.ubbcluj.ro subject archive and results paths."
+  - "UBB publishes Hungarian and German variants; they are excluded by pattern but may slip through if named differently."
+  - "Result lists contain candidate personal data; they are stored only as separate result files and never merged into exercises."

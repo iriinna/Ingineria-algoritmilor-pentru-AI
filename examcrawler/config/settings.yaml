@@ -1,0 +1,39 @@
+http:
+  user_agent: "examcrawler/1.0 (+https://example.org; contact: you@example.org)"
+  rate_limit_seconds: 1.5
+  connect_timeout: 10
+  read_timeout: 60
+  max_retries: 5
+  respect_robots: true
+  max_pdf_bytes: 52428800
+crawl:
+  max_depth: 1
+  max_pages_per_adapter: 60
+  js_fallback: true
+extraction:
+  ocr_enabled: true
+  ocr_min_chars_per_page: 50
+  ocr_dpi: 300
+  ocr_languages: "ron+eng"
+  ocr_min_text_density: 0.0005
+  pdfplumber_fallback: true
+  annotate_math: false
+normalization:
+  header_footer_min_page_ratio: 0.6
+  header_footer_zone_ratio: 0.1
+  boilerplate_patterns:
+    - '^\s*Pagina\s+\d+\s*(din|/)\s*\d+\s*$'
+    - '^\s*Page\s+\d+\s*(of|/)\s*\d+\s*$'
+    - '^\s*Universitatea\b.{0,120}$'
+    - '^\s*Facultatea\b.{0,120}$'
+    - '^\s*(CONFIDENTIAL|DRAFT|SPECIMEN|MODEL)\s*$'
+    - '^\s*www\.\S+\s*$'
+dedupe:
+  near_dup_threshold: 0.85
+  minhash_num_perm: 128
+  shingle_size: 3
+  minhash_seed: 1
+paths:
+  data_dir: "data"
+  logs_dir: "logs"
+  reports_dir: "reports"
