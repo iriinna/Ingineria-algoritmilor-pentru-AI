@@ -14,7 +14,14 @@ _RO_FIX = str.maketrans({"ş": "ș", "Ş": "Ș", "ţ": "ț", "Ţ": "Ț"})
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _BLANK_RUN = re.compile(r"\n[ \t]*\n(?:[ \t]*\n)+")
 _DIGITS = re.compile(r"\d+")
-_PUNCT = re.compile(r"[^\w\s]", re.UNICODE)
+# Prose punctuation only: math operators and relations (+ - = < > / ^ : ..., and "!" unless it
+# ends a line) carry meaning and must survive canonicalization, or "x+2>0" and "x-2<0" hash the same.
+_PROSE_PUNCT = re.compile(r"[.,;?\"'`„”“‘’«»…]|!+(?=\s*(?:\n|$))")
+_SYMBOL = re.compile(r"([^\w\s])", re.UNICODE)
+_MINUS_VARIANTS = str.maketrans({"\u2212": "-", "\u2013": "-", "\u2014": "-"})
+# A line that opens an answer option or a numbered exercise is content, never a running
+# header/footer, even when masking its digits makes it repeat ("E) 4" / "E) 12").
+_CONTENT_LINE = re.compile(r"^\s*(?:[A-Ea-e][.)]|\(?\d{1,3}[.)])(?:\s|$)")
 _WS = re.compile(r"\s+")
 
 _MATH_PROTECTED = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱ₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ℕℤℚℝℂ½⅓⅔¼¾"
@@ -117,6 +124,7 @@ def strip_headers_footers(
             if not (
                 i in zone_idx
                 and _line_key(line) in repeated
+                and not _CONTENT_LINE.match(line)
                 and not (keep_bare_numbers and (_BARE_NUMBER_LINE.match(line) or re.match(r"^\s*\d{1,2}\.\s*$", line)))
             )
         ]
@@ -152,8 +160,10 @@ def strip_diacritics(text: str) -> str:
 
 def canonical_for_hash(text: str) -> str:
     """Canonical form used for exact-duplicate hashing and shingling:
-    NFKC, lowercase, no diacritics, no punctuation, single spaces."""
-    text = unicodedata.normalize("NFKC", text).lower()
+    NFKC, lowercase, no diacritics, no prose punctuation, single spaces. Math symbols are kept
+    as separate tokens so spacing variants ("x+2" / "x + 2") still match."""
+    text = unicodedata.normalize("NFKC", text).lower().translate(_MINUS_VARIANTS)
     text = strip_diacritics(text)
-    text = _PUNCT.sub(" ", text)
+    text = _PROSE_PUNCT.sub(" ", text)
+    text = _SYMBOL.sub(r" \1 ", text)
     return _WS.sub(" ", text).strip()

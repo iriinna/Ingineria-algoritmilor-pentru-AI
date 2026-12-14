@@ -123,6 +123,11 @@ class DatasetBuilder:
             update={"near_dup_threshold": threshold} if threshold is not None else {}
         )
         files = self._load_extracted()
+        if not files:
+            # Nothing extracted (fresh checkout, extract not run, wrong data dir): leave the
+            # existing dataset alone instead of treating every file in it as stale.
+            log.warning("no_extracted_files", path=self.paths.rel(self.paths.extracted))
+            return BuildStats()
         buckets: dict[str, Bucket] = {}
         results_by_year: dict[tuple[str, int], list[ExtractedFile]] = {}
         for f in files:
@@ -276,10 +281,17 @@ class DatasetBuilder:
         return stats
 
     def _remove_stale(self, written: set[Path]) -> None:
+        """Delete only builder-owned files (<uni>/<fac>/<subject>/<year>.json of a known adapter)
+        that this run did not write; anything else in the dataset tree is left alone."""
         for path in sorted(self.paths.dataset.rglob("*.json")):
-            if path.name == "index.json" and path.parent == self.paths.dataset:
-                continue
-            if path.resolve() not in written:
+            rel = path.relative_to(self.paths.dataset).parts
+            owned = (
+                len(rel) == 4
+                and (rel[0], rel[1]) in self._by_dirs
+                and rel[2] in SUBJECTS
+                and path.stem.isdigit()
+            )
+            if owned and path.resolve() not in written:
                 path.unlink()
                 log.info("removed_stale_dataset_file", path=self.paths.rel(path))
 

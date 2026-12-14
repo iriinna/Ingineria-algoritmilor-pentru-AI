@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from pathlib import Path
 from typing import Any, Optional
@@ -159,8 +159,17 @@ def run_extract(rt: Runtime, path: Path | None, force: bool = False) -> dict[str
     from examcrawler.extract.pdf import extract_all
 
     started = now_iso()
-    raw_dir = path / "raw" if path is not None and (path / "raw").is_dir() else path
-    stats = extract_all(rt.paths, rt.settings.extraction, raw_dir=raw_dir, force=force)
+    paths = rt.paths
+    raw_dir = path
+    if path is not None and (path / "raw").is_dir():
+        # A DATA_DIR of its own: read its raw/ and write its extracted/, not the configured ones.
+        paths = replace(rt.paths, data=path, raw=path / "raw", extracted=path / "extracted", dataset=path / "dataset")
+        raw_dir = paths.raw
+    elif path is not None and not path.resolve().is_relative_to(rt.paths.raw.resolve()):
+        raise typer.BadParameter(
+            f"{path} is neither a data directory with a raw/ folder nor inside {rt.paths.raw}", param_hint="--path"
+        )
+    stats = extract_all(paths, rt.settings.extraction, raw_dir=raw_dir, force=force)
     by_dirs = {f"{c.university_slug}/{c.faculty_dir}": slug for slug, c in load_all_adapter_configs(rt.root).items()}
     per_university = {by_dirs.get(group, group): {"pdfs_extracted": count} for group, count in stats.per_group.items()}
     info = {
