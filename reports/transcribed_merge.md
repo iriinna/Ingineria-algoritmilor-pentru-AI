@@ -1,0 +1,70 @@
+# Crawled copies replaced by transcriptions
+
+64 crawled items were replaced by 61 of the 121 transcribed items: 16 with similarity >= 0.85, 48 because they are the same question of the same paper (LaTeX and PDF text of one formula rarely reach 0.85).
+
+| Kept item | Crawled item | Similarity | Rule |
+|---|---|---|---|
+| unibuc-FMI_CTI_2018_M_01 | unibuc-math-2018-001 | 0.2424 | position |
+| unibuc-FMI_CTI_2018_M_02 | unibuc-math-2018-002 | 0.0816 | position |
+| unibuc-FMI_CTI_2018_M_03 | unibuc-math-2018-003 | 0.2143 | position |
+| unibuc-FMI_CTI_2018_M_04 | unibuc-math-2018-004 | 0.619 | position |
+| unibuc-FMI_CTI_2018_M_05 | unibuc-math-2018-005 | 0.3171 | position |
+| unibuc-FMI_CTI_2018_M_06 | unibuc-math-2018-006 | 0.5323 | position |
+| unibuc-FMI_CTI_2018_M_07 | unibuc-math-2018-007 | 0.3448 | position |
+| unibuc-FMI_CTI_2018_M_08 | unibuc-math-2018-008 | 0.0882 | position |
+| unibuc-FMI_CTI_2018_M_09 | unibuc-math-2018-009 | 0.3016 | position |
+| unibuc-FMI_CTI_2018_M_10 | unibuc-math-2018-010 | 0.1818 | position |
+| unibuc-FMI_CTI_2018_M_11 | unibuc-math-2018-011 | 0.1964 | position |
+| unibuc-FMI_CTI_2018_M_12 | unibuc-math-2018-012 | 0.7703 | position |
+| unibuc-FMI_CTI_2018_M_13 | unibuc-math-2018-013 | 0.3333 | position |
+| unibuc-FMI_CTI_2018_M_14 | unibuc-math-2018-014 | 0.3333 | position |
+| unibuc-FMI_CTI_2018_M_15 | unibuc-math-2018-015 | 0.1228 | position |
+| unibuc-FMI_CTI_2019_M_01 | unibuc-math-2019-001 | 0.4107 | position |
+| unibuc-FMI_CTI_2019_M_02 | unibuc-math-2019-002 | 0.1392 | position |
+| unibuc-FMI_CTI_2019_M_03 | unibuc-math-2019-003 | 0.4808 | position |
+| unibuc-FMI_CTI_2019_M_04 | unibuc-math-2019-004 | 0.2373 | position |
+| unibuc-FMI_CTI_2019_M_05 | unibuc-math-2019-005 | 0.3443 | position |
+| unibuc-FMI_CTI_2019_M_06 | unibuc-math-2019-006 | 0.3433 | position |
+| unibuc-FMI_CTI_2019_M_07 | unibuc-math-2019-007 | 0.3542 | position |
+| unibuc-FMI_CTI_2019_M_08 | unibuc-math-2019-008 | 0.1148 | position |
+| unibuc-FMI_CTI_2019_M_09 | unibuc-math-2019-009 | 0.5672 | position |
+| unibuc-FMI_CTI_2019_M_10 | unibuc-math-2019-010 | 0.2241 | position |
+| unibuc-FMI_CTI_2019_M_11 | unibuc-math-2019-011 | 0.6364 | position |
+| unibuc-FMI_CTI_2019_M_12 | unibuc-math-2019-012 | 0.3125 | position |
+| unibuc-FMI_CTI_2019_M_13 | unibuc-math-2019-013 | 0.7031 | position |
+| unibuc-FMI_CTI_2019_M_14 | unibuc-math-2019-014 | 0.377 | position |
+| unibuc-FMI_CTI_2019_M_15 | unibuc-math-2019-015 | 0.3208 | position |
+| unibuc-FMI_CTI_2018_I_01 | unibuc-programming-2018-001 | 0.7048 | position |
+| unibuc-FMI_CTI_2018_I_02 | unibuc-programming-2018-002 | 0.7843 | position |
+| unibuc-FMI_CTI_2018_I_03 | unibuc-programming-2018-003 | 0.7526 | position |
+| unibuc-FMI_CTI_2018_I_04 | unibuc-programming-2018-004 | 0.7193 | position |
+| unibuc-FMI_CTI_2018_I_05 | unibuc-programming-2018-005 | 0.6887 | position |
+| unibuc-FMI_CTI_2018_I_06 | unibuc-programming-2018-006 | 1.0 | similarity |
+| unibuc-FMI_CTI_2018_I_07 | unibuc-programming-2018-007 | 0.6182 | position |
+| unibuc-FMI_CTI_2018_I_08 | unibuc-programming-2018-008 | 1.0 | similarity |
+| unibuc-FMI_CTI_2018_I_09 | unibuc-programming-2018-009 | 1.0 | similarity |
+| unibuc-FMI_CTI_2018_I_10 | unibuc-programming-2018-010 | 0.6897 | position |
+| unibuc-FMI_CTI_2018_I_11 | unibuc-programming-2018-011 | 0.7442 | position |
+| unibuc-FMI_CTI_2018_I_12 | unibuc-programming-2018-012 | 0.6731 | position |
+| unibuc-FMI_CTI_2018_I_13 | unibuc-programming-2018-013 | 0.6186 | position |
+| unibuc-FMI_CTI_2018_I_14 | unibuc-programming-2018-014 | 0.8261 | position |
+| unibuc-FMI_CTI_2018_I_15 | unibuc-programming-2018-015 | 0.7069 | position |
+| unibuc-FMI_MATE_2018_IV | unibuc-programming-2018-066 | 0.8649 | similarity |
+| unibuc-FMI_CTI_2019_I_01 | unibuc-programming-2019-001 | 0.6907 | position |
+| unibuc-FMI_CTI_2019_I_02 | unibuc-programming-2019-002 | 1.0 | similarity |
+| unibuc-FMI_CTI_2019_I_03 | unibuc-programming-2019-003 | 1.0 | similarity |
+| unibuc-FMI_CTI_2019_I_04 | unibuc-programming-2019-004 | 1.0 | similarity |
+| unibuc-FMI_CTI_2019_I_05 | unibuc-programming-2019-005 | 1.0 | similarity |
+| unibuc-FMI_CTI_2019_I_06 | unibuc-programming-2019-006 | 0.4805 | position |
+| unibuc-FMI_CTI_2019_I_07 | unibuc-programming-2019-007 | 0.8286 | position |
+| unibuc-FMI_CTI_2019_I_08 | unibuc-programming-2019-008 | 1.0 | similarity |
+| unibuc-FMI_CTI_2019_I_09 | unibuc-programming-2019-009 | 0.7653 | position |
+| unibuc-FMI_CTI_2019_I_10 | unibuc-programming-2019-010 | 1.0 | similarity |
+| unibuc-FMI_CTI_2019_I_10 | unibuc-programming-2019-029 | 0.8621 | similarity |
+| unibuc-FMI_CTI_2019_I_10 | unibuc-programming-2019-040 | 0.8621 | similarity |
+| unibuc-FMI_CTI_2019_I_10 | unibuc-programming-2019-053 | 0.8621 | similarity |
+| unibuc-FMI_CTI_2019_I_11 | unibuc-programming-2019-011 | 1.0 | similarity |
+| unibuc-FMI_CTI_2019_I_12 | unibuc-programming-2019-012 | 0.5625 | position |
+| unibuc-FMI_CTI_2019_I_13 | unibuc-programming-2019-013 | 1.0 | similarity |
+| unibuc-FMI_CTI_2019_I_14 | unibuc-programming-2019-014 | 1.0 | similarity |
+| unibuc-FMI_CTI_2019_I_15 | unibuc-programming-2019-015 | 0.522 | position |
