@@ -1,0 +1,311 @@
+{
+  "answer_distribution": {
+    "3": {
+      "n": 7,
+      "observed": [
+        5,
+        1,
+        1
+      ],
+      "test": "Monte-Carlo",
+      "p": 0.135
+    },
+    "4": {
+      "n": 496,
+      "observed": [
+        117,
+        124,
+        134,
+        121
+      ],
+      "test": "chi-square",
+      "p": 0.7353
+    }
+  },
+  "answer_mismatch_docs": 15,
+  "answer_papers": 118,
+  "answers_linked": 547,
+  "audit_any_error": {
+    "k": 56,
+    "n": 100,
+    "rate": 0.56,
+    "ci95": [
+      0.4623,
+      0.6533
+    ]
+  },
+  "audit_checked_by": "language model",
+  "audit_figure_missing": {
+    "k": 1,
+    "n": 100,
+    "rate": 0.01,
+    "ci95": [
+      0.0018,
+      0.0545
+    ]
+  },
+  "audit_formula_broken": {
+    "k": 41,
+    "n": 100,
+    "rate": 0.41,
+    "ci95": [
+      0.3187,
+      0.508
+    ]
+  },
+  "audit_ocr": {
+    "split_error": {
+      "k": 2,
+      "n": 11,
+      "rate": 0.1818,
+      "ci95": [
+        0.0514,
+        0.477
+      ]
+    },
+    "ocr_error": {
+      "k": 11,
+      "n": 11,
+      "rate": 1.0,
+      "ci95": [
+        0.7412,
+        1.0
+      ]
+    },
+    "formula_broken": {
+      "k": 10,
+      "n": 11,
+      "rate": 0.9091,
+      "ci95": [
+        0.6226,
+        0.9838
+      ]
+    },
+    "figure_missing": {
+      "k": 0,
+      "n": 11,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.2588
+      ]
+    },
+    "wrong_subject": {
+      "k": 0,
+      "n": 11,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.2588
+      ]
+    }
+  },
+  "audit_ocr_error": {
+    "k": 19,
+    "n": 100,
+    "rate": 0.19,
+    "ci95": [
+      0.1251,
+      0.2778
+    ]
+  },
+  "audit_split_error": {
+    "k": 16,
+    "n": 100,
+    "rate": 0.16,
+    "ci95": [
+      0.101,
+      0.2442
+    ]
+  },
+  "audit_upb": {
+    "split_error": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.2775
+      ]
+    },
+    "ocr_error": {
+      "k": 9,
+      "n": 10,
+      "rate": 0.9,
+      "ci95": [
+        0.5958,
+        0.9821
+      ]
+    },
+    "formula_broken": {
+      "k": 10,
+      "n": 10,
+      "rate": 1.0,
+      "ci95": [
+        0.7225,
+        1.0
+      ]
+    },
+    "figure_missing": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.2775
+      ]
+    },
+    "wrong_subject": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.2775
+      ]
+    }
+  },
+  "audit_wrong_subject": {
+    "k": 0,
+    "n": 100,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.037
+    ]
+  },
+  "collection_documents": 3,
+  "collection_items": {
+    "UBB": 2172,
+    "UTCN": 1010
+  },
+  "corpus_by_exam_type": {
+    "admission": 2622,
+    "mock": 3363
+  },
+  "corpus_by_extraction": {
+    "manual": 121,
+    "text": 5243,
+    "ocr": 621
+  },
+  "corpus_by_subject": {
+    "math": 4082,
+    "informatics": 1903
+  },
+  "corpus_by_university": {
+    "UniBuc": 734,
+    "ASE": 164,
+    "UAIC": 171,
+    "UBB": 3201,
+    "UPB": 705,
+    "UTCN": 1010
+  },
+  "corpus_by_year": {
+    "2002": 21,
+    "2003": 11,
+    "2004": 36,
+    "2005": 27,
+    "2006": 20,
+    "2007": 35,
+    "2008": 19,
+    "2009": 35,
+    "2010": 14,
+    "2011": 34,
+    "2012": 31,
+    "2013": 80,
+    "2014": 57,
+    "2015": 199,
+    "2016": 210,
+    "2017": 165,
+    "2018": 210,
+    "2019": 219,
+    "2021": 210,
+    "2022": 257,
+    "2023": 240,
+    "2024": 227,
+    "2025": 1404,
+    "2026": 2224
+  },
+  "corpus_documents": 257,
+  "corpus_items": 5985,
+  "corpus_with_answer": 643,
+  "corpus_with_options": 5276,
+  "corpus_with_source_url": 5080,
+  "corpus_years": [
+    2002,
+    2026
+  ],
+  "crawled_replaced": 64,
+  "dup_checked_by": "language model",
+  "dup_false_merge_rate": {
+    "k": 0,
+    "n": 25,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.1332
+    ]
+  },
+  "dup_groups": 659,
+  "dup_members": 388,
+  "dup_miss_rate": {
+    "k": 24,
+    "n": 25,
+    "rate": 0.96,
+    "ci95": [
+      0.8046,
+      0.9929
+    ]
+  },
+  "dup_threshold": 0.85,
+  "excluded_items": 71,
+  "extracted_ocr_pages": 261,
+  "extracted_pages": 3442,
+  "llm_effort": "low",
+  "llm_guide_sha256": "f910e3c1b1081719c7412c830d992428b86f555d53b47583cb1503444be5c8e2",
+  "llm_labelled": {
+    "k": 5122,
+    "n": 5985,
+    "rate": 0.8558,
+    "ci95": [
+      0.8467,
+      0.8645
+    ]
+  },
+  "llm_labelled_by_subject": {
+    "math": {
+      "k": 4082,
+      "n": 4082,
+      "rate": 1.0,
+      "ci95": [
+        0.9991,
+        1.0
+      ]
+    },
+    "informatics": {
+      "k": 1040,
+      "n": 1903,
+      "rate": 0.5465,
+      "ci95": [
+        0.5241,
+        0.5688
+      ]
+    }
+  },
+  "llm_model": "claude-sonnet-5-5",
+  "mock_comparable_universities": [],
+  "near_dup_groups": 659,
+  "near_dup_groups_across_universities": 0,
+  "ocr_engine": "Tesseract 5.4 (ron+eng, 300 dpi)",
+  "ocr_pages": 140,
+  "pii_lines_by_field": {
+    "text": 224,
+    "options": 224
+  },
+  "pii_lines_removed": 448,
+  "repository_pdfs": 121,
+  "solutions_linked": 339,
+  "total_pages": 2282,
+  "transcribed_drafts_excluded": 2,
+  "transcribed_items": 121
+}
